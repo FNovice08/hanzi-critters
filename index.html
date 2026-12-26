@@ -55,7 +55,12 @@ svg.plant{width:36px;height:36px;display:block}
 
 .tabs{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 .tabs button[aria-pressed="true"]{background:var(--leaf);border-color:var(--leaf);color:var(--on)}
-button.student{display:block;width:100%;text-align:left}
+button.student{display:flex;flex-direction:column;gap:8px;width:100%;text-align:left}
+.student .name{font-size:24px}
+.kind{border-top:1px solid var(--line);padding-top:8px}
+.kind .han{font-size:22px}
+td.times{text-align:right;font-weight:700;white-space:nowrap}
+summary{cursor:pointer;font-weight:700}
 #music{position:fixed;right:10px;bottom:22px;z-index:3;width:48px;height:48px;padding:0;border-radius:50%;font-size:20px}
 .steps{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;font-size:12px;text-align:center;color:var(--mute)}
 .steps div{border-top:5px solid var(--line);padding-top:2px}
@@ -186,10 +191,10 @@ function queue(item){if(!RESULTS_URL)return;save.outbox=[...(save.outbox||[]).fi
 async function flush(){if(sending||!RESULTS_URL)return;sending=true;
  try{while(save.outbox&&save.outbox.length){const item=save.outbox[0],r=await post(item);if(!r.ok)break;save.outbox=save.outbox.filter(x=>x!==item);keep()}}catch(e){}
  sending=false}
-function sendResult(done){const where=ses.where||{};
+function sendResult(done){const where=ses.where||{},c=ses.count||{},tone=ses.tone||{};
  queue({type:"result",id:ses.id+"|"+user.name.toLowerCase(),name:user.name,login:user.t,t:Date.now(),round:ses.review?0:ses.round,done,total:ses.all.length,
   mark:Math.round(ses.clean/(done*STAGES.length)*100),points:ses.points,finished:done>=ses.all.length,
-  words:ses.all.filter(z=>where[z]).map(z=>({z,py:byZ.get(z).py,where:where[z],typed:ses.typed[z]||""}))})}
+  words:ses.all.filter(z=>where[z]).map(z=>({z,py:byZ.get(z).py,where:where[z]+(c[z]?"; "+count(c[z],"mistake"):""),typed:[tone[z],ses.typed[z]].filter(Boolean).join(", ")}))})}
 /* which step a word was hard in, for the teacher */
 function flag(z,step){const w=ses.where||(ses.where={});if(!w[z])w[z]=step;else if(!w[z].includes(step))w[z]+=", "+step}
 addEventListener("online",flush);
@@ -370,16 +375,49 @@ function byStudent(data){const map=new Map();
  const get=name=>{const key=name.trim().toLowerCase();let s=map.get(key);if(!s)map.set(key,s={key,name:name.trim(),rounds:[],logins:[],last:0});return s};
  for(const r of data.results){const s=get(r.name);s.rounds.push(r);s.last=Math.max(s.last,r.t)}
  for(const l of data.logins){const s=get(l.name);s.logins.push(l.t);s.last=Math.max(s.last,l.t)}
- return [...map.values()].sort((a,b)=>b.last-a.last)}
+ return [...map.values()].sort((a,b)=>a.name.localeCompare(b.name))}
 const roundName=r=>r.round?"Round "+r.round:"Tricky words practice";
-function summary(s){const full=s.rounds.filter(r=>r.finished),avg=full.length?Math.round(full.reduce((a,r)=>a+r.mark,0)/full.length):null;
- return count(full.length,"round")+" finished"+(avg===null?"":", average "+avg+"/100")+", "+count(s.rounds.reduce((a,r)=>a+r.done,0),"word")+" practised"}
+/* one line in the sheet: hanzi, pinyin, (steps; 2 mistakes), typed: xxx */
+function parseLine(line){const [z,py,...rest]=line.split("  "),w={z,py:py||"",steps:[],n:1,typed:[]};
+ for(const part of rest){if(part[0]==="("){const [steps,times]=part.slice(1,-1).split("; ");w.steps=steps.split(", ");w.n=parseInt(times)||1}
+  else if(part.startsWith("typed: "))w.typed=part.slice(7).split(", ")}
+ return w}
+const KINDS=[["tone","Tones"],["ng","-n or -ng endings"],["initial","Similar first sounds (b/p, d/t, z/zh …)"],["spell","Spelling the pinyin"]];
+function mistakeKind(py,typed){if(HAN.test(typed))return "";const a=keys(typed),b=keys(py);if(!a)return "";
+ if(a===b)return typed!==a&&typed!==py?"tone":"";
+ const end=t=>t.replace(/ng/g,"n"),start=t=>end(t).replace(/([zcs])h/g,"$1").replace(/p/g,"b").replace(/t/g,"d").replace(/k/g,"g").replace(/q/g,"j").replace(/l/g,"n");
+ return end(a)===end(b)?"ng":start(a)===start(b)?"initial":"spell"}
+function analyse(s){const words=new Map();
+ for(const r of s.rounds)for(const line of r.words?r.words.split("\n"):[]){const x=parseLine(line);let w=words.get(x.z);
+  if(!w)words.set(x.z,w={z:x.z,py:x.py,n:0,steps:new Set(),kinds:new Map()});
+  w.n+=x.n;x.steps.forEach(t=>w.steps.add(t));
+  for(const typed of x.typed){const k=mistakeKind(x.py,typed);if(k)w.kinds.set(k,typed)}
+  if(x.steps.includes("Tones")&&!x.typed.some(t=>mistakeKind(x.py,t))&&!w.kinds.has("tone"))w.kinds.set("tone","")}
+ const hard=[...words.values()].sort((a,b)=>b.n-a.n);
+ const kinds=KINDS.map(([key,label])=>({label,words:hard.filter(w=>w.kinds.has(key)).map(w=>({...w,typed:w.kinds.get(key)}))})).filter(k=>k.words.length).sort((a,b)=>b.words.length-a.words.length);
+ const full=s.rounds.filter(r=>r.finished),latest=[...s.rounds].sort((a,b)=>b.t-a.t)[0];
+ return {hard,kinds,full:full.length,latest:latest?latest.mark:null,avg:full.length?Math.round(full.reduce((a,r)=>a+r.mark,0)/full.length):null,
+  done:s.rounds.reduce((a,r)=>a+r.done,0),points:s.rounds.reduce((a,r)=>a+r.points,0),
+  steps:STAGES.map(step=>[step,hard.filter(w=>w.steps.has(step)).length])}}
+function tiles(a){const tile=(v,l)=>el("div",0,el("strong",0,String(v)),el("span",0,l));
+ return el("div","scores",tile(a.avg??"–","average /100"),tile(a.latest??"–","latest /100"),tile(a.done,"words practised"))}
+function analytics(a){const out=[el("div","panel stack",tiles(a),el("div","mute center",count(a.full,"round")+" finished · "+a.points+" points"))];
+ if(!a.hard.length)return out;
+ if(a.kinds.length)out.push(el("div","panel stack",el("strong",0,"What to work on"),...a.kinds.map((k,i)=>el("div","kind",
+   el("div","row between",el("strong",0,(i?"":"⭐ ")+k.label),el("span","mute",count(k.words.length,"word"))),
+   ...k.words.slice(0,4).map(w=>el("div",0,el("span","han",w.z)," "+w.py,w.typed?el("span","mute"," · typed "+w.typed):null))))));
+ const most=Math.max(1,...a.steps.map(x=>x[1]));
+ out.push(el("div","panel stack",el("strong",0,"Which step is hardest"),...a.steps.map(([step,n])=>{const bar=el("i");bar.style.width=n/most*100+"%";
+   return el("div",0,el("div","row between",el("span",0,step),el("span","mute",count(n,"word"))),el("div","meter",bar))})));
+ const t=el("table");for(const w of a.hard.slice(0,10))t.append(el("tr",0,el("td","han",w.z),el("td",0,w.py),el("td","times",w.n+"×")));
+ out.push(el("div","panel stack",el("strong",0,"Most missed words"),t));
+ return out}
 function attempt(r){const box=el("div","panel stack",el("div","row between",el("strong",0,roundName(r)),el("strong",0,r.mark+"/100")),
   el("div","mute",(r.finished?"Finished":`Stopped at ${r.done} of ${r.total} words`)+" · "+r.points+" points · "+stamp(r.t)));
  const lines=r.words?r.words.split("\n"):[];
  if(!lines.length){box.append(el("div","mute","No difficult words."));return box}
  const t=el("table");for(const line of lines){const [z,...rest]=line.split("  ");t.append(el("tr",0,el("td","han",z),el("td",0,el("div",0,rest[0]||""),el("div","mute",rest.slice(1).join(" · ")))))}
- box.append(t);return box}
+ const more=el("details",0,el("summary",0,count(lines.length,"difficult word")),t);box.append(more);return box}
 function teacherView(){const box=el("div","stack",tabs(),el("h1","center","🍎 Teacher"));app.replaceChildren(box);
  if(!RESULTS_URL){box.append(el("p","panel center","The results sheet is not connected yet."));return}
  const t=teacher;
@@ -391,11 +429,11 @@ function teacherView(){const box=el("div","stack",tabs(),el("h1","center","🍎 
  box.append(el("div","row between",btn(t.busy?"Refreshing…":"↻ Refresh",0,()=>{if(!teacher.busy)openResults(t.password)}),btn("🔒 Lock",0,()=>{teacher=null;render()})));
  if(t.error)box.append(el("p","diff center",t.error));
  const students=byStudent(t.data),s=students.find(x=>x.key===t.key);
- if(s){box.append(btn("← All students",0,()=>{t.key=null;render()}),el("h2",0,s.name),el("p","mute",summary(s)),...[...s.rounds].sort((a,b)=>b.t-a.t).map(attempt));
+ if(s){box.append(...[btn("← All students",0,()=>{t.key=null;render()}),el("h2","center",s.name),...analytics(analyse(s)),s.rounds.length?el("h2",0,"Every round"):null,...[...s.rounds].sort((a,b)=>b.t-a.t).map(attempt)].filter(Boolean));
   if(!s.rounds.length)box.append(el("p","panel center","Logged in, but no words finished yet."));
   box.append(el("div","panel stack",el("strong",0,"Logins"),...[...s.logins].sort((a,b)=>b-a).slice(0,20).map(l=>el("div","mute",stamp(l)))));return}
- box.append(el("p","mute",count(students.length,"student")+". Tap a name to see their results."));
- for(const x of students){const b=btn("","student",()=>{t.key=x.key;render();scrollTo(0,0)});b.append(el("strong",0,x.name),el("div","mute",summary(x)),el("div","mute","Last seen "+stamp(x.last)));box.append(b)}
+ box.append(el("p","mute",count(students.length,"student")+", A to Z. Tap a name for the full analytics."));
+ for(const x of students){const b=btn("","student",()=>{t.key=x.key;render();scrollTo(0,0)});const a=analyse(x);b.append(el("strong","name",x.name),tiles(a),el("div",0,a.kinds.length?"Work on: "+a.kinds[0].label+" · "+count(a.hard.length,"difficult word"):a.done?"No difficult words yet.":"No words finished yet."),el("div","mute","Last seen "+stamp(x.last)));box.append(b)}
  if(!students.length)box.append(el("p","panel center","No results yet. They appear here after a student logs in."))}
 
 /* ---------- background music: an original little loop, made by the browser ---------- */
@@ -436,7 +474,7 @@ function nextStage(){clearTimeout(timer);
 function record(z,kind,step,typed){const h=save.hard[z]||(save.hard[z]={wrong:0,slips:0,hints:0,steps:{},typed:""});h[kind]++;h.steps[step]=1;h.t=Date.now();if(typed)h.typed=typed;keep()}
 /* typed wrong letters on the way to the right answer */
 function slipped(z,step,letters){record(z,"slips",step,letters);if(save.p[z])save.p[z][1]=1;keep()}
-function miss(z,typed){oops(ses);flag(z,STAGES[ses.stage]);record(z,"wrong",STAGES[ses.stage],typed);ses.missed[z]=1;if(!ses.stageMissed[z]){ses.stageMissed[z]=1;const p=save.p[z];if(p[0]===4)p[0]=3;p[1]=1;keep()}}
+function miss(z,typed){oops(ses);const c=ses.count||(ses.count={});c[z]=(c[z]||0)+1;flag(z,STAGES[ses.stage]);record(z,"wrong",STAGES[ses.stage],typed);ses.missed[z]=1;if(!ses.stageMissed[z]){ses.stageMissed[z]=1;const p=save.p[z];if(p[0]===4)p[0]=3;p[1]=1;keep()}}
 function finish(){for(const z of ses.words)if(!ses.missed[z])save.p[z]=[4,0];
  const done=(ses.part+1)*BLOCK;
  sendResult(Math.min(done,ses.all.length));
@@ -498,7 +536,7 @@ function typing(){const w=byZ.get(ses.queue[0]),target=keys(w.py),cs=[...w.z];
 function tones(){const w=byZ.get(ses.queue[0]);
  const q=ses.q||(ses.q={opts:mix([w.py,...wrongPinyin(w)]),picked:null});
  const answered=q.picked!==null,good=q.picked===w.py;
- const answer=(o,node)=>{if(answered)return;q.picked=o;if(o!==w.py){miss(w.z,o);return render()}hit(ses,10,node);render();timer=setTimeout(()=>advance(true),1200)};
+ const answer=(o,node)=>{if(answered)return;q.picked=o;if(o!==w.py){(ses.tone||(ses.tone={}))[w.z]=o;miss(w.z,o);return render()}hit(ses,10,node);render();timer=setTimeout(()=>advance(true),1200)};
  const grid=el("div","choices");
  q.opts.forEach(o=>{const b=btn(o,answered?(o===w.py?"ok":o===q.picked?"no":""):"",e=>answer(o,e.currentTarget));b.disabled=answered;grid.append(b)});
  let fb=null;
