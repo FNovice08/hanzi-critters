@@ -178,7 +178,7 @@ let ses=null,rush=null,view="garden",timer=0,card=null;
 /* who is playing: asked every time the game is opened, never remembered */
 let user=null;
 /* the teacher's Google Sheet script; results wait in save.outbox until it answers */
-const RESULTS_URL="";
+const RESULTS_URL="https://script.google.com/macros/s/AKfycbwRWmrqQzaxegnTL73si-2dWh8Fe_sy8rm3YrYqfOLHC2VZU6g7RFhY_gmaPiEGS0hf8g/exec";
 const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,8);
 const post=body=>fetch(RESULTS_URL,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify(body),signal:AbortSignal.timeout?AbortSignal.timeout(30000):undefined}).then(r=>r.json());
 let sending=false;
