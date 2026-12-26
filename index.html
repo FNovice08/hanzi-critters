@@ -53,6 +53,10 @@ button:disabled{cursor:default}
 .plot.weed{border-style:dashed;border-color:var(--bloom);border-bottom:5px solid var(--soil)}
 svg.plant{width:36px;height:36px;display:block}
 
+.tabs{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.tabs button[aria-pressed="true"]{background:var(--leaf);border-color:var(--leaf);color:var(--on)}
+button.student{display:block;width:100%;text-align:left}
+#music{position:fixed;right:10px;bottom:22px;z-index:3;width:48px;height:48px;padding:0;border-radius:50%;font-size:20px}
 .steps{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;font-size:12px;text-align:center;color:var(--mute)}
 .steps div{border-top:5px solid var(--line);padding-top:2px}
 .steps .done{border-color:var(--leaf)}
@@ -151,6 +155,7 @@ textarea{width:100%;height:160px;font:14px var(--ui);border:2px solid var(--line
 <body>
 <main id="app"></main>
 <canvas id="fx" aria-hidden="true"></canvas>
+<button type="button" id="music" hidden></button>
 <script>
 const DATA={"words":[["爱情","ài qíng",1],["不仅","bù jǐn",1],["从来","cóng lái",1],["法律","fǎ lǜ",1],["感动","gǎn dòng",1],["刚","gāng",1],["共同","gòng tóng",1],["够","gòu",1],["互相","hù xiāng",1],["即使","jí shǐ",1],["加班","jiā bān",1],["接受","jiē shòu",1],["开玩笑","kāi wán xiào",1],["浪漫","làng màn",1],["俩","liǎ",1],["脾气","pí qi",1],["缺点","quē diǎn",1],["深","shēn",1],["生活","shēng huó",1],["适合","shì hé",1],["熟悉","shú xī",1],["吸引","xī yǐn",1],["羡慕","xiàn mù",1],["幸福","xìng fú",1],["性格","xìng gé",1],["印象","yìn xiàng",1],["幽默","yōu mò",1],["原因","yuán yīn",1],["自然","zì rán",1],["最好","zuì hǎo",1],["毕业","bì yè",2],["差不多","chà bu duō",2],["重新","chóng xīn",2],["当","dāng",2],["短信","duǎn xìn",2],["而","ér",2],["丰富","fēng fù",2],["逛","guàng",2],["好像","hǎo xiàng",2],["及时","jí shí",2],["交","jiāo",2],["交流","jiāo liú",2],["尽管","jǐn guǎn",2],["镜子","jìng zi",2],["聚会","jù huì",2],["困难","kùn nan",2],["理解","lǐ jiě",2],["联系","lián xì",2],["麻烦","má fan",2],["陪","péi",2],["平时","píng shí",2],["却","què",2],["适应","shì yìng",2],["讨厌","tǎo yàn",2],["无聊","wú liáo",2],["友谊","yǒu yì",2],["真正","zhēn zhèng",2],["正好","zhèng hǎo",2],["周围","zhōu wéi",2],["专门","zhuān mén",2],["安排","ān pái",3],["本来","běn lái",3],["不管","bù guǎn",3],["材料","cái liào",3],["诚实","chéng shí",3],["符合","fú hé",3],["负责","fù zé",3],["改变","gǎi biàn",3],["感觉","gǎn jué",3],["顾客","gù kè",3],["紧张","jǐn zhāng",3],["另外","lìng wài",3],["留","liú",3],["律师","lǜ shī",3],["能力","néng lì",3],["判断","pàn duàn",3],["其次","qí cì",3],["收入","shōu rù",3],["首先","shǒu xiān",3],["提供","tí gōng",3],["挺","tǐng",3],["通知","tōng zhī",3],["信心","xìn xīn",3],["应聘","yìng pìn",3],["与","yǔ",3],["约会","yuē huì",3],["咱们","zán men",3],["招聘","zhāo pìn",3],["正式","zhèng shì",3],["专业","zhuān yè",3],["准时","zhǔn shí",3],["按时","àn shí",4],["按照","àn zhào",4],["保证","bǎo zhèng",4],["不得不","bù dé bù",4],["成功","chéng gōng",4],["调查","diào chá",4],["方法","fāng fǎ",4],["份","fèn",4],["感谢","gǎn xiè",4],["工资","gōng zī",4],["积累","jī lěi",4],["计划","jì huà",4],["奖金","jiǎng jīn",4],["经验","jīng yàn",4],["乱","luàn",4],["甚至","shèn zhì",4],["生意","shēng yi",4],["顺利","shùn lì",4],["谈","tán",4],["提","tí",4],["提前","tí qián",4],["提醒","tí xǐng",4],["完全","wán quán",4],["消息","xiāo xi",4],["一切","yí qiè",4],["以为","yǐ wéi",4],["原来","yuán lái",4],["责任","zé rèn",4],["知识","zhī shi",4],["赚","zhuàn",4],["标准","biāo zhǔn",5],["打折","dǎ zhé",5],["购物","gòu wù",5],["光","guāng",5],["广告","guǎng gào",5],["寄","jì",5],["家具","jiā jù",5],["价格","jià gé",5],["考虑","kǎo lǜ",5],["肯定","kěn dìng",5],["浪费","làng fèi",5],["流行","liú xíng",5],["年龄","nián líng",5],["葡萄","pú tao",5],["任何","rèn hé",5],["沙发","shā fā",5],["实际","shí jì",5],["实在","shí zài",5],["受到","shòu dào",5],["顺便","shùn biàn",5],["台","tái",5],["味道","wèi dao",5],["现金","xiàn jīn",5],["效果","xiào guǒ",5],["样子","yàng zi",5],["邀请","yāo qǐng",5],["艺术","yì shù",5],["优点","yōu diǎn",5],["尤其","yóu qí",5],["质量","zhì liàng",5],["百分之","bǎi fēn zhī",6],["倍","bèi",6],["尝","cháng",6],["打扰","dǎ rǎo",6],["方面","fāng miàn",6],["各","gè",6],["果汁","guǒ zhī",6],["好处","hǎo chu",6],["活动","huó dòng",6],["获得","huò dé",6],["降低","jiàng dī",6],["竟然","jìng rán",6],["举办","jǔ bàn",6],["举行","jǔ xíng",6],["例如","lì rú",6],["满","mǎn",6],["免费","miǎn fèi",6],["内","nèi",6],["皮肤","pí fū",6],["其中","qí zhōng",6],["轻","qīng",6],["情况","qíng kuàng",6],["售货员","shòu huò yuán",6],["所有","suǒ yǒu",6],["袜子","wà zi",6],["西红柿","xī hóng shì",6],["小说","xiǎo shuō",6],["修理","xiū lǐ",6],["支持","zhī chí",6],["值得","zhí de",6],["擦","cā",7],["超过","chāo guò",7],["抽烟","chōu yān",7],["出现","chū xiàn",7],["窗户","chuāng hu",7],["大夫","dài fu",7],["掉","diào",7],["动作","dòng zuò",7],["肚子","dù zi",7],["烦恼","fán nǎo",7],["反对","fǎn duì",7],["感情","gǎn qíng",7],["估计","gū jì",7],["后悔","hòu huǐ",7],["减肥","jiǎn féi",7],["教授","jiào shòu",7],["咳嗽","ké sou",7],["空气","kōng qì",7],["来不及","lái bu jí",7],["气候","qì hòu",7],["散步","sàn bù",7],["数字","shù zì",7],["帅","shuài",7],["说明","shuō míng",7],["辛苦","xīn kǔ",7],["严重","yán zhòng",7],["研究","yán jiū",7],["要是","yào shi",7],["植物","zhí wù",7],["指","zhǐ",7],["成为","chéng wéi",8],["大使馆","dà shǐ guǎn",8],["到处","dào chù",8],["堵车","dǔ chē",8],["发生","fā shēng",8],["放松","fàng sōng",8],["回忆","huí yì",8],["积极","jī jí",8],["景色","jǐng sè",8],["距离","jù lí",8],["科学","kē xué",8],["耐心","nài xīn",8],["巧克力","qiǎo kè lì",8],["亲戚","qīn qi",8],["缺少","quē shǎo",8],["伤心","shāng xīn",8],["生命","shēng mìng",8],["师傅","shī fu",8],["使","shǐ",8],["态度","tài du",8],["特点","tè diǎn",8],["往往","wǎng wǎng",8],["心情","xīn qíng",8],["压力","yā lì",8],["阳光","yáng guāng",8],["因此","yīn cǐ",8],["愉快","yú kuài",8],["证明","zhèng míng",8],["只要","zhǐ yào",8],["饼干","bǐng gān",9],["当时","dāng shí",9],["得","děi",9],["放弃","fàng qì",9],["国际","guó jì",9],["过程","guò chéng",9],["汗","hàn",9],["坚持","jiān chí",9],["结果","jié guǒ",9],["经历","jīng lì",9],["可是","kě shì",9],["理想","lǐ xiǎng",9],["难道","nán dào",9],["篇","piān",9],["轻松","qīng sōng",9],["区别","qū bié",9],["取","qǔ",9],["失败","shī bài",9],["随便","suí biàn",9],["通过","tōng guò",9],["网球","wǎng qiú",9],["许多","xǔ duō",9],["赢","yíng",9],["勇敢","yǒng gǎn",9],["暂时","zàn shí",9],["正确","zhèng què",9],["至少","zhì shǎo",9],["主意","zhǔ yi",9],["总结","zǒng jié",9],["作家","zuò jiā",9],["比如","bǐ rú",10],["不过","bú guò",10],["答案","dá àn",10],["等","děng",10],["低","dī",10],["发展","fā zhǎn",10],["翻译","fān yì",10],["方向","fāng xiàng",10],["富","fù",10],["关键","guān jiàn",10],["建议","jiàn yì",10],["将来","jiāng lái",10],["经济","jīng jì",10],["空","kōng",10],["困","kùn",10],["拉","lā",10],["礼拜天","lǐ bài tiān",10],["母亲","mǔ qin",10],["穷","qióng",10],["确实","què shí",10],["硕士","shuò shì",10],["糖","táng",10],["躺","tǎng",10],["条件","tiáo jiàn",10],["橡皮","xiàng pí",10],["兴奋","xīng fèn",10],["永远","yǒng yuǎn",10],["优秀","yōu xiù",10],["由于","yóu yú",10],["职业","zhí yè",10],["表示","biǎo shì",11],["猜","cāi",11],["词语","cí yǔ",11],["否则","fǒu zé",11],["复杂","fù zá",11],["精彩","jīng cǎi",11],["看法","kàn fǎ",11],["客厅","kè tīng",11],["来得及","lái de jí",11],["厉害","lì hai",11],["连","lián",11],["流利","liú lì",11],["内容","nèi róng",11],["然而","rán ér",11],["顺序","shùn xù",11],["填空","tián kòng",11],["同时","tóng shí",11],["文章","wén zhāng",11],["无论","wú lùn",11],["相同","xiāng tóng",11],["养成","yǎng chéng",11],["页","yè",11],["语法","yǔ fǎ",11],["阅读","yuè dú",11],["杂志","zá zhì",11],["增加","zēng jiā",11],["之","zhī",11],["只好","zhǐ hǎo",11],["著名","zhù míng",11],["准确","zhǔn què",11],["保护","bǎo hù",12],["并且","bìng qiě",12],["对于","duì yú",12],["规定","guī dìng",12],["教育","jiào yù",12],["节","jié",12],["节约","jié yuē",12],["解释","jiě shì",12],["可惜","kě xī",12],["力气","lì qi",12],["全部","quán bù",12],["任务","rèn wu",12],["商量","shāng liang",12],["勺子","sháo zi",12],["使用","shǐ yòng",12],["死","sǐ",12],["无","wú",12],["误会","wù huì",12],["相反","xiāng fǎn",12],["详细","xiáng xì",12],["严格","yán gé",12],["盐","yán",12],["也许","yě xǔ",12],["叶子","yè zi",12],["意见","yì jiàn",12],["引起","yǐn qǐ",12],["友好","yǒu hǎo",12],["语言","yǔ yán",12],["直接","zhí jiē",12],["仔细","zǐ xì",12],["作用","zuò yòng",12],["遍","biàn",13],["表演","biǎo yǎn",13],["部分","bù fen",13],["餐厅","cān tīng",13],["吃惊","chī jīng",13],["错误","cuò wù",13],["大概","dà gài",13],["大约","dà yuē",13],["观众","guān zhòng",13],["厚","hòu",13],["互联网","hù lián wǎng",13],["基础","jī chǔ",13],["继续","jì xù",13],["进行","jìn xíng",13],["京剧","jīng jù",13],["开心","kāi xīn",13],["苦","kǔ",13],["来自","lái zì",13],["偶尔","ǒu ěr",13],["普遍","pǔ biàn",13],["稍微","shāo wēi",13],["申请","shēn qǐng",13],["省","shěng",13],["十分","shí fēn",13],["随着","suí zhe",13],["讨论","tǎo lùn",13],["演出","yǎn chū",13],["演员","yǎn yuán",13],["由","yóu",13],["有趣","yǒu qù",13],["正常","zhèng cháng",13],["重","zhòng",13],["抱歉","bào qiàn",14],["乘坐","chéng zuò",14],["出差","chū chāi",14],["得意","dé yì",14],["地球","dì qiú",14],["丢","diū",14],["鼓励","gǔ lì",14],["盒子","hé zi",14],["既然","jì rán",14],["减少","jiǎn shǎo",14],["拒绝","jù jué",14],["垃圾桶","lā jī tǒng",14],["毛巾","máo jīn",14],["美丽","měi lì",14],["目的","mù dì",14],["扔","rēng",14],["剩","shèng",14],["数量","shù liàng",14],["速度","sù dù",14],["塑料袋","sù liào dài",14],["停","tíng",14],["卫生间","wèi shēng jiān",14],["温度","wēn dù",14],["污染","wū rǎn",14],["行","xíng",14],["牙膏","yá gāo",14],["以","yǐ",14],["于是","yú shì",14],["脏","zāng",14],["棒","bàng",15],["笨","bèn",15],["表扬","biǎo yáng",15],["厕所","cè suǒ",15],["粗心","cū xīn",15],["打针","dǎ zhēn",15],["儿童","ér tóng",15],["父亲","fù qin",15],["赶","gǎn",15],["故意","gù yì",15],["管理","guǎn lǐ",15],["害羞","hài xiū",15],["寒假","hán jià",15],["合适","hé shì",15],["护士","hù shi",15],["怀疑","huái yí",15],["假","jiǎ",15],["骄傲","jiāo ào",15],["懒","lǎn",15],["弄","nòng",15],["批评","pī píng",15],["骗","piàn",15],["千万","qiān wàn",15],["敲","qiāo",15],["孙子","sūn zi",15],["弹钢琴","tán gāng qín",15],["响","xiǎng",15],["醒","xǐng",15],["整理","zhěng lǐ",15],["左右","zuǒ yòu",15],["报名","bào míng",16],["表格","biǎo gé",16],["博士","bó shì",16],["参观","cān guān",16],["传真","chuán zhēn",16],["导游","dǎo yóu",16],["到底","dào dǐ",16],["敢","gǎn",16],["挂","guà",16],["号码","hào mǎ",16],["激动","jī dòng",16],["记者","jì zhě",16],["郊区","jiāo qū",16],["恐怕","kǒng pà",16],["冷静","lěng jìng",16],["礼貌","lǐ mào",16],["马虎","mǎ hu",16],["签证","qiān zhèng",16],["失望","shī wàng",16],["输","shū",16],["同情","tóng qíng",16],["推","tuī",16],["小伙子","xiǎo huǒ zi",16],["呀","ya",16],["预习","yù xí",16],["原谅","yuán liàng",16],["重点","zhòng diǎn",16],["重视","zhòng shì",16],["自信","zì xìn",16],["尊重","zūn zhòng",16],["抱","bào",17],["长城","cháng chéng",17],["倒","dào",17],["底","dǐ",17],["放暑假","fàng shǔ jià",17],["干","gàn",17],["公里","gōng lǐ",17],["广播","guǎng bō",17],["海洋","hǎi yáng",17],["活泼","huó po",17],["竞争","jìng zhēng",17],["老虎","lǎo hǔ",17],["凉快","liáng kuai",17],["毛","máo",17],["梦","mèng",17],["难受","nán shòu",17],["暖和","nuǎn huo",17],["排队","pái duì",17],["排列","pái liè",17],["热闹","rè nao",17],["仍然","réng rán",17],["入口","rù kǒu",17],["森林","sēn lín",17],["社会","shè huì",17],["趟","tàng",17],["亚洲","yà zhōu",17],["云","yún",17],["照","zhào",17],["安全","ān quán",18],["地点","dì diǎn",18],["地址","dì zhǐ",18],["付款","fù kuǎn",18],["火","huǒ",18],["技术","jì shù",18],["降落","jiàng luò",18],["交通","jiāo tōng",18],["接着","jiē zhe",18],["警察","jǐng chá",18],["举","jǔ",18],["矿泉水","kuàng quán shuǐ",18],["迷路","mí lù",18],["密码","mì mǎ",18],["秒","miǎo",18],["桥","qiáo",18],["日记","rì jì",18],["世纪","shì jì",18],["是否","shì fǒu",18],["收","shōu",18],["受不了","shòu bu liǎo",18],["网站","wǎng zhàn",18],["危险","wēi xiǎn",18],["咸","xián",18],["信封","xìn fēng",18],["信息","xìn xī",18],["邮局","yóu jú",18],["允许","yǔn xǔ",18],["作者","zuò zhě",18],["座","zuò",18],["包子","bāo zi",19],["场","chǎng",19],["出生","chū shēng",19],["厨房","chú fáng",19],["打印","dǎ yìn",19],["打招呼","dǎ zhāo hu",19],["戴","dài",19],["刀","dāo",19],["道歉","dào qiàn",19],["房东","fáng dōng",19],["复印","fù yìn",19],["胳膊","gē bo",19],["功夫","gōng fu",19],["国籍","guó jí",19],["饺子","jiǎo zi",19],["禁止","jìn zhǐ",19],["理发","lǐ fà",19],["零钱","líng qián",19],["乒乓球","pīng pāng qiú",19],["破","pò",19],["抬","tái",19],["脱","tuō",19],["性别","xìng bié",19],["学期","xué qī",19],["眼镜","yǎn jìng",19],["羽毛球","yǔ máo qiú",19],["占线","zhàn xiàn",19],["转","zhuǎn",19],["租","zū",19],["座位","zuò wèi",19],["长江","cháng jiāng",20],["出发","chū fā",20],["存","cún",20],["打扮","dǎ ban",20],["登机牌","dēng jī pái",20],["对话","duì huà",20],["对面","duì miàn",20],["干杯","gān bēi",20],["航班","háng bān",20],["合格","hé gé",20],["加油站","jiā yóu zhàn",20],["究竟","jiū jìng",20],["烤鸭","kǎo yā",20],["棵","kē",20],["可怜","kě lián",20],["辣","là",20],["旅行","lǚ xíng",20],["民族","mín zú",20],["普通话","pǔ tōng huà",20],["收拾","shōu shi",20],["首都","shǒu dū",20],["酸","suān",20],["汤","tāng",20],["推迟","tuī chí",20],["香","xiāng",20],["小吃","xiǎo chī",20],["笑话","xiào hua",20],["钥匙","yào shi",20],["祝贺","zhù hè",20],["高速公路","gāo sù gōng lù",20]],"alt":{"空":"kòng","转":"zhuàn","得":"dé de","假":"jià","倒":"dǎo","重":"chóng","场":"cháng","长":"zhǎng","当":"dàng","干":"gān","行":"háng","趟":"tāng","省":"xǐng","脏":"zàng","节":"jiē","弹":"dàn","呀":"yā","难":"nàn","分":"fèn"}};
 const W=DATA.words.map(a=>({z:a[0],py:a[1],l:a[2]}));
@@ -172,6 +177,22 @@ function keep(){try{localStorage.setItem(KEY,JSON.stringify(save))}catch(e){}}
 let ses=null,rush=null,view="garden",timer=0,card=null;
 /* who is playing: asked every time the game is opened, never remembered */
 let user=null;
+/* the teacher's Google Sheet script; results wait in save.outbox until it answers */
+const RESULTS_URL="";
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,8);
+const post=body=>fetch(RESULTS_URL,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify(body),signal:AbortSignal.timeout?AbortSignal.timeout(30000):undefined}).then(r=>r.json());
+let sending=false;
+function queue(item){if(!RESULTS_URL)return;save.outbox=[...(save.outbox||[]).filter(x=>x.id!==item.id||x.type!==item.type),item].slice(-100);keep();flush()}
+async function flush(){if(sending||!RESULTS_URL)return;sending=true;
+ try{while(save.outbox&&save.outbox.length){const item=save.outbox[0],r=await post(item);if(!r.ok)break;save.outbox=save.outbox.filter(x=>x!==item);keep()}}catch(e){}
+ sending=false}
+function sendResult(done){const where=ses.where||{};
+ queue({type:"result",id:ses.id+"|"+user.name.toLowerCase(),name:user.name,login:user.t,t:Date.now(),round:ses.review?0:ses.round,done,total:ses.all.length,
+  mark:Math.round(ses.clean/(done*STAGES.length)*100),points:ses.points,finished:done>=ses.all.length,
+  words:ses.all.filter(z=>where[z]).map(z=>({z,py:byZ.get(z).py,where:where[z],typed:ses.typed[z]||""}))})}
+/* which step a word was hard in, for the teacher */
+function flag(z,step){const w=ses.where||(ses.where={});if(!w[z])w[z]=step;else if(!w[z].includes(step))w[z]+=", "+step}
+addEventListener("online",flush);
 const stamp=t=>new Date(t).toLocaleString([], {day:"numeric",month:"short",year:"numeric",hour:"2-digit",minute:"2-digit"});
 
 const mix=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
@@ -281,11 +302,12 @@ function garden(){const n=save.round,list=inRound(n),bloomed=W.filter(w=>level(w
  const bed=el("div","bed");
  for(const w of list){const p=btn("", "plot"+(save.p[w.z]&&save.p[w.z][1]?" weed":""),()=>{card=w;render()});p.append(critter(w.z,level(w.z)),el("span",0,w.z));p.setAttribute("aria-label",w.z+", "+NAMES[level(w.z)+1]);bed.append(p)}
  const head=el("div","stack center",art,title,el("h1",0,"Hanzi Critters · HSK 4"),el("p","mute",`Read the hanzi, type the pinyin and catch the critter. ${bloomed} of ${W.length} caught.`));
+ const mine=save.resume&&(!save.resume.name||save.resume.name.toLowerCase()===user.name.toLowerCase())?save.resume:null;
  const wd=weeds(),planted=list.filter(w=>save.p[w.z]).length,best=save.best[n];
  const who=el("div","row between",el("span",0,"👋 ",el("strong",0,user.name),el("div","mute","Logged in "+stamp(user.t))),btn("Log out",0,logout));
- app.replaceChildren(el("div","stack",head,who,scoreCard(),rankBox(),el("p","mute center","Type pinyin without tone marks. Type v for ü."),el("h2",0,`${W.length} words: ${ROUNDS} rounds of ${ROUND}`),el("p","mute","Tap a round. The small number is critters caught out of 50."),picker,
-  save.resume?btn(`▶ Continue round ${save.resume.round} (word ${save.resume.part*BLOCK+1} of ${save.resume.all.length})`,"primary",resume):null,
-  btn(`${save.resume?"Start":"▶ Play"} round ${n}: ${list.length} words`,save.resume?"":"primary",()=>start(n,false)),
+ app.replaceChildren(el("div","stack",tabs(),head,who,scoreCard(),rankBox(),el("p","mute center","Type pinyin without tone marks. Type v for ü."),el("h2",0,`${W.length} words: ${ROUNDS} rounds of ${ROUND}`),el("p","mute","Tap a round. The small number is critters caught out of 50."),picker,
+  mine?btn(`▶ Continue round ${mine.round} (word ${mine.part*BLOCK+1} of ${mine.all.length})`,"primary",resume):null,
+  btn(`${mine?"Start":"▶ Play"} round ${n}: ${list.length} words`,mine?"":"primary",()=>start(n,false)),
   planted>=6?btn(`🐉 Dragon Dash: 60-second typing race`+(best?` (best ${best})`:""),"rush",()=>startRush(n)):el("p","mute center","Start this round to unlock 🐉 Dragon Dash."),
   wd.length?btn(`Practise ${wd.length} tricky word${wd.length>1?"s":""} again`,0,()=>start(n,true)):null,
   el("h2",0,`Round ${n} (${lessonsIn(n)})`),el("p","mute","Tap a word to study it. A dashed box means it needs more practice."),bed,
@@ -330,19 +352,78 @@ function scoreCard(){const hw=hardWords(),last=save.rounds[save.rounds.length-1]
 function login(){const input=el("input","type");input.id="name";input.type="text";input.maxLength=30;input.placeholder="your name";input.autocomplete="off";input.setAttribute("aria-label","Your name");
  const warn=el("p","diff center","");
  const go=()=>{const name=input.value.trim();if(!name){warn.textContent="Please type your name first.";return input.focus()}
-  user={name,t:Date.now()};save.logins=[...save.logins,user].slice(-60);keep();view="garden";ses=null;rush=null;card=null;render()};
+  user={name,t:Date.now()};save.logins=[...save.logins,user].slice(-60);keep();view="garden";ses=null;rush=null;card=null;render();queue({type:"login",id:uid(),name,login:user.t});startMusic()};
  input.onkeydown=e=>{if(e.key==="Enter"&&!e.isComposing&&e.keyCode!==229){e.preventDefault();go()}};
- app.replaceChildren(el("div","stack",scene(),el("h1","center","Hanzi Critters · HSK 4"),el("div","panel stack",input,warn,btn("Log in","primary",go))))}
-function logout(){clearTimeout(timer);user=null;ses=null;rush=null;card=null;view="garden";render()}
+ app.replaceChildren(el("div","stack",tabs(),scene(),el("h1","center","Hanzi Critters · HSK 4"),el("div","panel stack",input,warn,btn("Log in","primary",go))))}
+function logout(){clearTimeout(timer);user=null;stopMusic();ses=null;rush=null;card=null;view="garden";render()}
+
+/* ---------- teacher ---------- */
+let tab="student",teacher=null;
+function tabs(){const t=(id,label)=>{const b=btn(label,0,()=>{if(tab===id)return;tab=id;teacher=null;card=null;if(id==="teacher")stopMusic();else if(user)startMusic();render()});b.setAttribute("aria-pressed",tab===id);return b};
+ return el("div","tabs",t("student","🎒 Student"),t("teacher","🍎 Teacher"))}
+/* the password is checked by the sheet script; it is never written in this page */
+const WHY={password:"Wrong password.",setup:"First set a password of 8 characters or more in the sheet script.",locked:"Too many wrong tries. Wait 10 minutes."};
+function openResults(password){const t=teacher={password,data:teacher&&teacher.data,key:teacher&&teacher.key,busy:true,error:""};render();
+ post({type:"read",password}).then(r=>{if(teacher!==t)return;t.busy=false;if(r.ok)t.data=r;else{t.data=null;t.error=WHY[r.error]||"The results sheet could not answer."}render()},
+  ()=>{if(teacher!==t)return;t.busy=false;t.error="Could not reach the results sheet. Check the internet and try again.";render()})}
+function byStudent(data){const map=new Map();
+ const get=name=>{const key=name.trim().toLowerCase();let s=map.get(key);if(!s)map.set(key,s={key,name:name.trim(),rounds:[],logins:[],last:0});return s};
+ for(const r of data.results){const s=get(r.name);s.rounds.push(r);s.last=Math.max(s.last,r.t)}
+ for(const l of data.logins){const s=get(l.name);s.logins.push(l.t);s.last=Math.max(s.last,l.t)}
+ return [...map.values()].sort((a,b)=>b.last-a.last)}
+const roundName=r=>r.round?"Round "+r.round:"Tricky words practice";
+function summary(s){const full=s.rounds.filter(r=>r.finished),avg=full.length?Math.round(full.reduce((a,r)=>a+r.mark,0)/full.length):null;
+ return count(full.length,"round")+" finished"+(avg===null?"":", average "+avg+"/100")+", "+count(s.rounds.reduce((a,r)=>a+r.done,0),"word")+" practised"}
+function attempt(r){const box=el("div","panel stack",el("div","row between",el("strong",0,roundName(r)),el("strong",0,r.mark+"/100")),
+  el("div","mute",(r.finished?"Finished":`Stopped at ${r.done} of ${r.total} words`)+" · "+r.points+" points · "+stamp(r.t)));
+ const lines=r.words?r.words.split("\n"):[];
+ if(!lines.length){box.append(el("div","mute","No difficult words."));return box}
+ const t=el("table");for(const line of lines){const [z,...rest]=line.split("  ");t.append(el("tr",0,el("td","han",z),el("td",0,el("div",0,rest[0]||""),el("div","mute",rest.slice(1).join(" · ")))))}
+ box.append(t);return box}
+function teacherView(){const box=el("div","stack",tabs(),el("h1","center","🍎 Teacher"));app.replaceChildren(box);
+ if(!RESULTS_URL){box.append(el("p","panel center","The results sheet is not connected yet."));return}
+ const t=teacher;
+ if(!t||!t.data){const input=el("input","type");input.type="password";input.id="pass";input.placeholder="teacher password";input.autocomplete="current-password";input.setAttribute("aria-label","Teacher password");
+  const go=()=>{if(t&&t.busy)return;if(input.value)openResults(input.value);else input.focus()};
+  input.onkeydown=e=>{if(e.key==="Enter"){e.preventDefault();go()}};
+  const b=btn(t&&t.busy?"Opening…":"Open results","primary",go);b.disabled=!!(t&&t.busy);
+  box.append(el("div","panel stack",input,t&&t.error?el("p","diff center",t.error):null,b));return}
+ box.append(el("div","row between",btn(t.busy?"Refreshing…":"↻ Refresh",0,()=>{if(!teacher.busy)openResults(t.password)}),btn("🔒 Lock",0,()=>{teacher=null;render()})));
+ if(t.error)box.append(el("p","diff center",t.error));
+ const students=byStudent(t.data),s=students.find(x=>x.key===t.key);
+ if(s){box.append(btn("← All students",0,()=>{t.key=null;render()}),el("h2",0,s.name),el("p","mute",summary(s)),...[...s.rounds].sort((a,b)=>b.t-a.t).map(attempt));
+  if(!s.rounds.length)box.append(el("p","panel center","Logged in, but no words finished yet."));
+  box.append(el("div","panel stack",el("strong",0,"Logins"),...[...s.logins].sort((a,b)=>b-a).slice(0,20).map(l=>el("div","mute",stamp(l)))));return}
+ box.append(el("p","mute",count(students.length,"student")+". Tap a name to see their results."));
+ for(const x of students){const b=btn("","student",()=>{t.key=x.key;render();scrollTo(0,0)});b.append(el("strong",0,x.name),el("div","mute",summary(x)),el("div","mute","Last seen "+stamp(x.last)));box.append(b)}
+ if(!students.length)box.append(el("p","panel center","No results yet. They appear here after a student logs in."))}
+
+/* ---------- background music: an original little loop, made by the browser ---------- */
+const TUNE=[76,0,79,81,79,0,76,72, 74,0,76,79,76,74,72,0, 69,0,72,74,76,0,79,76, 74,72,74,76,72,0,0,0,
+            81,0,79,76,79,0,81,84, 79,0,76,74,76,79,74,0, 72,0,74,76,79,0,76,74, 72,69,71,74,72,0,0,0];
+const BASS=[48,55,45,52,41,48,43,50, 41,48,43,50,45,52,43,48];
+let audio=null,beat=0,nextAt=0,player=0;
+const musicOn=()=>save.music!==false;
+function note(midi,at,len,type,vol){const o=audio.createOscillator(),g=audio.createGain();o.type=type;o.frequency.value=440*2**((midi-69)/12);
+ g.gain.setValueAtTime(0,at);g.gain.linearRampToValueAtTime(vol,at+.02);g.gain.exponentialRampToValueAtTime(.001,at+len);o.connect(g);g.connect(audio.destination);o.start(at);o.stop(at+len+.05)}
+function schedule(){while(nextAt<audio.currentTime+.6){const n=TUNE[beat%TUNE.length];if(n)note(n,nextAt,.42,"triangle",.05);if(beat%4===0)note(BASS[beat/4%BASS.length],nextAt,1,"sine",.07);beat++;nextAt+=.27}}
+function startMusic(){showMusic();if(!musicOn()||player||document.hidden)return;
+ try{const A=window.AudioContext||window.webkitAudioContext;audio=audio||new A();audio.resume();nextAt=Math.max(nextAt,audio.currentTime+.05);player=setInterval(schedule,120);schedule()}catch(e){}}
+function stopMusic(){clearInterval(player);player=0;if(audio)audio.suspend()}
+function showMusic(){const b=document.getElementById("music");b.hidden=!user||tab!=="student";b.textContent=musicOn()?"🎵":"🔇";b.setAttribute("aria-label",musicOn()?"Turn music off":"Turn music on");b.setAttribute("aria-pressed",musicOn())}
+document.getElementById("music").onclick=()=>{save.music=!musicOn();keep();if(save.music)startMusic();else stopMusic();showMusic()};
+document.addEventListener("visibilitychange",()=>{if(document.hidden)stopMusic();else if(user&&tab==="student")startMusic()});
+/* a browser only lets sound start after a tap or a key press */
+for(const type of ["pointerdown","keydown"])document.addEventListener(type,e=>{if(user&&tab==="student"&&!player&&e.target.id!=="music")startMusic()});
 
 /* ---------- a round ---------- */
 function pick(n,review){if(!review)return inRound(n);
  const out=[];for(const w of mix(weeds())){if(out.length<ROUND&&!out.some(o=>clash(o,w)))out.push(w)}return out}
 function start(n,review){const words=pick(n,review);
  const all=words.map(w=>w.z);
- ses={v:2,round:n,review,all,part:0,words:all.slice(0,BLOCK),stage:0,i:0,missed:{},stageMissed:{},points:0,combo:0,mood:"",line:"",helped:{},typed:{},clean:0,mark:0,q:null,before:words.map(w=>level(w.z)),shown:false};
+ ses={v:2,id:uid(),name:user.name,round:n,review,all,part:0,words:all.slice(0,BLOCK),stage:0,i:0,missed:{},stageMissed:{},points:0,combo:0,mood:"",line:"",helped:{},typed:{},clean:0,mark:0,q:null,before:words.map(w=>level(w.z)),shown:false};
  plantWords(ses.words);view="play";card=null;render()}
-function resume(){ses=save.resume;view="play";card=null;render();
+function resume(){ses=save.resume;ses.id=ses.id||uid();view="play";card=null;render();
  if(ses.q&&(ses.q.result===true||ses.q.picked&&ses.q.picked===byZ.get(ses.queue[0]).py))timer=setTimeout(()=>advance(true),1200)}
 function quit(){clearTimeout(timer);view="garden";ses=null;rush=null;render()}
 function nextStage(){clearTimeout(timer);
@@ -355,9 +436,10 @@ function nextStage(){clearTimeout(timer);
 function record(z,kind,step,typed){const h=save.hard[z]||(save.hard[z]={wrong:0,slips:0,hints:0,steps:{},typed:""});h[kind]++;h.steps[step]=1;h.t=Date.now();if(typed)h.typed=typed;keep()}
 /* typed wrong letters on the way to the right answer */
 function slipped(z,step,letters){record(z,"slips",step,letters);if(save.p[z])save.p[z][1]=1;keep()}
-function miss(z,typed){oops(ses);record(z,"wrong",STAGES[ses.stage],typed);ses.missed[z]=1;if(!ses.stageMissed[z]){ses.stageMissed[z]=1;const p=save.p[z];if(p[0]===4)p[0]=3;p[1]=1;keep()}}
+function miss(z,typed){oops(ses);flag(z,STAGES[ses.stage]);record(z,"wrong",STAGES[ses.stage],typed);ses.missed[z]=1;if(!ses.stageMissed[z]){ses.stageMissed[z]=1;const p=save.p[z];if(p[0]===4)p[0]=3;p[1]=1;keep()}}
 function finish(){for(const z of ses.words)if(!ses.missed[z])save.p[z]=[4,0];
  const done=(ses.part+1)*BLOCK;
+ sendResult(Math.min(done,ses.all.length));
  if(done<ses.all.length){ses.part++;ses.words=ses.all.slice(done,done+BLOCK);plantWords(ses.words);ses.stage=0;ses.i=0;ses.q=null;ses.queue=null;
   ses.mood="happy";ses.line=`${done} of ${ses.all.length} words done! 加油!`;keep();render();burst(0,0,90,true);return}
  ses.mark=Math.round(ses.clean/(ses.all.length*STAGES.length)*100);save.rounds=[...save.rounds,{name:user.name,t:Date.now(),round:ses.review?0:ses.round,mark:ses.mark,points:ses.points}].slice(-30);
@@ -389,9 +471,9 @@ function typing(){const w=byZ.get(ses.queue[0]),target=keys(w.py),cs=[...w.z];
  const done=q.result!==null;
  const judge=(given,node)=>{if(q.result!==null)return;q.given=given;
   q.result=given===w.z||keys(given)===target&&!HAN.test(given);
-  if(q.result){if(q.slip){slipped(w.z,STAGES[ses.stage],q.slip);ses.missed[w.z]=1;ses.typed[w.z]=q.slip}hit(ses,q.hint?5:10,node);render();timer=setTimeout(()=>advance(true),1500)}else{ses.typed[w.z]=given;miss(w.z,given);render()}};
+  if(q.result){if(q.slip){flag(w.z,STAGES[ses.stage]);slipped(w.z,STAGES[ses.stage],q.slip);ses.missed[w.z]=1;ses.typed[w.z]=q.slip}hit(ses,q.hint?5:10,node);render();timer=setTimeout(()=>advance(true),1500)}else{ses.typed[w.z]=given;miss(w.z,given);render()}};
  const title="Type its pinyin to catch it!";
- const help=el("div","row center",!done&&q.hint<2?btn(q.hint?"Show me the pinyin":"Hint: first letters",0,()=>{q.hint++;if(q.hint===2){ses.helped[w.z]=1;record(w.z,"hints",STAGES[ses.stage])}render()}):null);
+ const help=el("div","row center",!done&&q.hint<2?btn(q.hint?"Show me the pinyin":"Hint: first letters",0,()=>{q.hint++;if(q.hint===2){ses.helped[w.z]=1;flag(w.z,"needed pinyin");record(w.z,"hints",STAGES[ses.stage])}render()}):null);
  const shown=el("div","stack",
   !done&&q.hint===1?el("div","keys",el("b",0,w.py.split(" ").map(y=>{const k=keys(y);return k[0]+" _".repeat(k.length-1)}).join("   "))):null,
   !done&&q.hint===2?el("div","pinyin",w.py):null,!done&&q.hint===2?keyLine(w):null);
@@ -472,16 +554,18 @@ function rushView(){
 
 function render(){clearTimeout(timer);
  if(view==="play"&&ses&&!ses.review){save.resume=ses;keep()}
- if(!user)login();else if(view==="rush"&&rush)rushView();else if(view==="play"&&ses)play();else if(view==="report"&&ses)report();else if(view==="notes")notebook();else garden();
- const key=view+(ses?ses.stage+":"+ses.i+":"+(ses.queue||[]).join(""):"");
+ if(tab==="teacher")teacherView();else if(!user)login();else if(view==="rush"&&rush)rushView();else if(view==="play"&&ses)play();else if(view==="report"&&ses)report();else if(view==="notes")notebook();else garden();
+ showMusic();
+ const key=tab+view+(ses?ses.stage+":"+ses.i+":"+(ses.queue||[]).join(""):"");
  if(key!==render.key){render.key=key;scrollTo(0,0)}}
 document.addEventListener("keydown",e=>{if(e.key==="Escape"&&card){card=null;render();return}
- if(view!=="play"||ses.stage!==1)return;const b=app.querySelectorAll(".choices button")[+e.key-1];if(b)b.click()});
+ if(tab!=="student"||view!=="play"||ses.stage!==1)return;const b=app.querySelectorAll(".choices button")[+e.key-1];if(b)b.click()});
 
 window.claude?.hot?.snapshot(()=>({view,ses,rush,user}));
 function boot(d){if(d&&d.ses&&d.ses.v!==2)d={};if(d&&d.user)user=d.user;else d={};if(d&&d.view==="notes")view="notes";if(d&&(d.ses||d.rush)){ses=d.ses;rush=d.rush;view=d.view}if(view==="rush"&&rush&&rush.q.shown)rushQuestion();render();
  /* a correct answer was waiting to move on when the page reloaded */
  if(view==="play"&&ses.q&&(ses.q.result===true||ses.q.picked&&ses.q.picked===byZ.get(ses.queue[0]).py))timer=setTimeout(()=>advance(true),1500)}
+flush();
 window.claude?.hot?.ready?window.claude.hot.ready(boot):boot(window.claude?.hot?.data??{});
 </script>
 </body>
